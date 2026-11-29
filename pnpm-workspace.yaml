@@ -13,3 +13,10 @@ minimumReleaseAge: 43200
 # writes it to allowBuilds here; that change goes through review like any
 # dependency. See "Supply chain" in docs/process.md.
 strictDepBuilds: true
+
+# Transitive dependencies may only resolve from trusted sources (the registry,
+# local paths, workspace links), never from git repositories or tarball URLs.
+# Those "exotic" sources bypass the registry, so the 30-day rule, the
+# advisory database and malware scanning never see them. Direct dependencies
+# are unaffected: adding one from an exotic source is visible in review.
+blockExoticSubdeps: true

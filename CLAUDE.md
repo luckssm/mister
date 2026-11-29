@@ -47,6 +47,9 @@ before doing anything else.
   interpolate untrusted event data (PR titles, branch names, issue bodies,
   commit messages) into a `run:` step with `${{ }}`; pass it through `env:`
   and use the variable (`"$TITLE"`) instead.
+- Create and edit files only with file-editing tools, never through shell
+  heredocs, `echo` or other redirection: a shell edit can execute what it's
+  meant to write (see `docs/experiments/0002-heredoc-incident.md`).
 - Run every task by the task workflow in `docs/process.md`: when to stop and ask, and when to decide and flag.
 
 ## Conventions
