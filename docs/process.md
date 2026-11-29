@@ -108,6 +108,16 @@ GitHub settings (labels, milestones, the project board, merge settings,
 branch protection) change only through `scripts/github-setup.sh`, in a PR,
 never by hand: a re-run of the script reverts manual changes.
 
+**Break glass:** if GitHub Actions is down and a merge can't wait, run the
+script from a local edit with the required check removed, merge, re-run it
+from `main` to restore the check, and say so in that PR.
+
+## CI secrets
+
+The repo has no secrets today. When one is added, it only goes to jobs that
+run on `main` or behind a protected environment, never to a job that runs a
+PR's code: anyone who can open a PR could otherwise read it.
+
 ## Spikes
 
 Throwaway exploration to answer a question ("does a 5×6 grid feel
