@@ -362,6 +362,29 @@ gh api -X PUT "repos/$REPO/actions/permissions/fork-pr-contributor-approval" \
   -f approval_policy=all_external_contributors >/dev/null
 log "actions: read-only default token, approval required for all outside contributors"
 
+# GitHub refuses to run any workflow that uses an action not pinned to a
+# full commit SHA (ADR-0006). PUT replaces the whole config, so "enabled"
+# and "allowed_actions" are restated at their current values.
+gh api -X PUT "repos/$REPO/actions/permissions" --input - >/dev/null <<'EOF'
+{"enabled": true, "allowed_actions": "all", "sha_pinning_required": true}
+EOF
+log "actions: SHA pinning required"
+
+# ---------------------------------------------------------------------------
+# Security alerts: Dependabot alerts (known-vulnerable dependencies), secret
+# scanning and push protection (a push containing a detected secret is
+# refused). Dependabot malware alerts have no API: see the manual step below.
+# ---------------------------------------------------------------------------
+gh api -X PUT "repos/$REPO/vulnerability-alerts" >/dev/null
+gh api -X PATCH "repos/$REPO" --input - >/dev/null <<'EOF'
+{"security_and_analysis": {
+  "secret_scanning": {"status": "enabled"},
+  "secret_scanning_push_protection": {"status": "enabled"}
+}}
+EOF
+log "security: Dependabot alerts, secret scanning and push protection enabled"
+log "MANUAL (no API): Settings > Advanced Security > Dependabot > enable malware alerts"
+
 # ---------------------------------------------------------------------------
 # Branch protection on main (PUT replaces the whole config, so re-running
 # converges to exactly this). The required check is the "ci" job of

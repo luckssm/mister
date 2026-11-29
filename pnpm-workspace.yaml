@@ -5,3 +5,18 @@ packages:
 # ADR-0006: refuse any package version published less than 30 days ago
 # (value in minutes: 30 × 24 × 60).
 minimumReleaseAge: 43200
+
+# Dependency install scripts (preinstall, install, postinstall, and prepare
+# for git-hosted deps) never run unless the package is listed in allowBuilds,
+# and an unlisted package with a build script fails the install instead of
+# being skipped with a warning. Approve one with `pnpm approve-builds`, which
+# writes it to allowBuilds here; that change goes through review like any
+# dependency. See "Supply chain" in docs/process.md.
+strictDepBuilds: true
+
+# Transitive dependencies may only resolve from trusted sources (the registry,
+# local paths, workspace links), never from git repositories or tarball URLs.
+# Those "exotic" sources bypass the registry, so the 30-day rule, the
+# advisory database and malware scanning never see them. Direct dependencies
+# are unaffected: adding one from an exotic source is visible in review.
+blockExoticSubdeps: true
