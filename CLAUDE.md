@@ -43,6 +43,10 @@ before doing anything else.
   versions of tools installed on one machine. Use placeholders
   (`<workspace>`, `Node 20`). The project's pinned versions (`.nvmrc`,
   `packageManager`, `engines`) are part of the repo and may be named.
+- GitHub Actions: never use the `pull_request_target` trigger. Never
+  interpolate untrusted event data (PR titles, branch names, issue bodies,
+  commit messages) into a `run:` step with `${{ }}`; pass it through `env:`
+  and use the variable (`"$TITLE"`) instead.
 - Run every task by the task workflow in `docs/process.md`: when to stop and ask, and when to decide and flag.
 
 ## Conventions

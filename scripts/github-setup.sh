@@ -351,19 +351,30 @@ gh api -X PATCH "repos/$REPO" -f squash_merge_commit_title=PR_TITLE \
 log "merge settings: squash only, PR title as commit title"
 
 # ---------------------------------------------------------------------------
+# Actions: the default GITHUB_TOKEN is read-only (workflows ask for more in
+# their own permissions block), workflows can't approve PRs, and runs from
+# every outside contributor wait for approval, not only first-timers.
+# ---------------------------------------------------------------------------
+gh api -X PUT "repos/$REPO/actions/permissions/workflow" \
+  -f default_workflow_permissions=read \
+  -F can_approve_pull_request_reviews=false >/dev/null
+gh api -X PUT "repos/$REPO/actions/permissions/fork-pr-contributor-approval" \
+  -f approval_policy=all_external_contributors >/dev/null
+log "actions: read-only default token, approval required for all outside contributors"
+
+# ---------------------------------------------------------------------------
 # Branch protection on main (PUT replaces the whole config, so re-running
-# converges to exactly this).
-#
-# TODO(S0-04): require the CI check. GitHub accepts a check name that has
-# never run, but then every PR waits forever for it, so it can only be
-# required once the CI workflow exists. Task 4 replaces
-#   "required_status_checks": null
-# with
-#   "required_status_checks": {"strict": true, "checks": [{"context": "<CI job name>"}]}
+# converges to exactly this). The required check is the "ci" job of
+# .github/workflows/ci.yml, bound to the GitHub Actions app (app_id 15368)
+# so no other integration can satisfy it. "strict" means a PR must be up to
+# date with main before it merges.
 # ---------------------------------------------------------------------------
 gh api -X PUT "repos/$REPO/branches/main/protection" --input - >/dev/null <<'EOF'
 {
-  "required_status_checks": null,
+  "required_status_checks": {
+    "strict": true,
+    "checks": [{"context": "ci", "app_id": 15368}]
+  },
   "enforce_admins": true,
   "required_pull_request_reviews": {
     "required_approving_review_count": 0,
@@ -375,6 +386,6 @@ gh api -X PUT "repos/$REPO/branches/main/protection" --input - >/dev/null <<'EOF
   "allow_deletions": false
 }
 EOF
-log "branch protection on main: PR required, 0 approvals, admins included (CI check: TODO S0-04)"
+log "branch protection on main: PR required, 0 approvals, admins included, CI check \"ci\" required"
 
 log "done. Board: https://github.com/users/$OWNER/projects/$project_number"
