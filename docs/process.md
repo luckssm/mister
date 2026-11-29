@@ -118,6 +118,31 @@ The repo has no secrets today. When one is added, it only goes to jobs that
 run on `main` or behind a protected environment, never to a job that runs a
 PR's code: anyone who can open a PR could otherwise read it.
 
+## Supply chain
+
+Layers, each against a different way a dependency or the CI can be turned
+against us:
+
+- **30-day rule** (`minimumReleaseAge`, ADR-0006): most malicious releases
+  are found and pulled within days, so we never install one that fresh.
+- **Exact pins and a committed lockfile:** an install resolves to exactly
+  what was reviewed, never to a newer version published in between.
+- **No install scripts** (`strictDepBuilds` in `pnpm-workspace.yaml`):
+  install scripts are where most malicious packages run their payload.
+  None run unless the package is in `allowBuilds`, and an unapproved one
+  fails the install instead of being skipped silently. Approving one is a
+  reviewed change, like adding a dependency.
+- **SHA-pinned actions, enforced by GitHub** (`sha_pinning_required`): a
+  tag can be moved to malicious code; a commit SHA can't.
+- **Read-only CI tokens:** a compromised step can't push, approve or change
+  settings.
+- **No secrets on PR jobs** (see "CI secrets"): PR code can't read what
+  isn't there.
+- **GitHub alerts:** Dependabot alerts flag known-vulnerable or malicious
+  dependencies after install; secret scanning and push protection stop a
+  committed secret. Malware alerts have no API, so they're enabled by hand
+  once: Settings → Advanced Security → Dependabot → malware alerts.
+
 ## Spikes
 
 Throwaway exploration to answer a question ("does a 5×6 grid feel
