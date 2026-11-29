@@ -132,6 +132,12 @@ against us:
   None run unless the package is in `allowBuilds`, and an unapproved one
   fails the install instead of being skipped silently. Approving one is a
   reviewed change, like adding a dependency.
+- **No exotic transitive sources** (`blockExoticSubdeps`): a dependency of
+  a dependency can't come from a git repo or tarball URL, which would skip
+  the registry and everything above.
+- **Exact pnpm version** (`package-manager-strict-version` in `.npmrc`):
+  every pnpm command refuses a version other than `packageManager`, because
+  an older pnpm silently ignores the settings above.
 - **SHA-pinned actions, enforced by GitHub** (`sha_pinning_required`): a
   tag can be moved to malicious code; a commit SHA can't.
 - **Read-only CI tokens:** a compromised step can't push, approve or change
